@@ -40,3 +40,11 @@
 - `id`: Hitung gaji bersih 14 bulan Portugal, iuran sosial 11%, batas bebas pajak makan, dan IRS Jovem 2025 secara luring.
 - `vi`: Tính lương net 14 tháng tại Bồ Đào Nha, 11% bảo hiểm xã hội, phụ cấp ăn miễn thuế và ưu đãi IRS Jovem 2025.
 - `th`: คำนวณเงินเดือนสุทธิ 14 เดือนของโปรตุเกส ประกันสังคม 11% ค่าอาหารปลอดภาษี และลดหย่อน IRS Jovem 2025 แบบออฟไลน์
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T19:03:51.105Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/pt-irs-netto（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/pt-irs-netto/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs pt-irs-netto --sync --queue` 投遞至 `webApps` 待合批收錄。
