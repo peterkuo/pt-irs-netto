@@ -1,6 +1,15 @@
-# pt-irs-netto
+# PT 14-Month Net & IRS
 
-A starter counter for iPhone, iPad, Android phones and tablets, and desktop browsers. Press + or − to count. Clear resets the value. The count is kept in memory.
+A local, offline-first Portuguese salary and tax simulator for iPhone, iPad, Android, and desktop browsers. Calculates Mainland Portugal (Continente) 14-month net take-home pay, 11% Segurança Social, 2025–2026 progressive CIRS brackets (Art. 68.º), Subsídio de Alimentação tax-free limits (€6.00/day cash · €10.20/day meal card over 11 working months), Duodécimos (50% / 100%), and 2025 IRS Jovem (≤ 35 years, Art. 12.º-B CIRS, 55× IAS cap).
+
+> **Region scope:** Mainland Portugal (Continente), 2025–2026 tax rules (`data-region="PT"`). Simulation reference only — not formal tax, payroll, or legal advice.
+
+## Features
+
+- **14-Month & Duodécimos:** Compare standard 14 payments (12 months + Subsídio de Férias + Subsídio de Natal) against 50% or 100% Duodécimos with exact euro-cent conservation.
+- **Subsídio de Alimentação:** Handles 11 working months/year and automatically taxes excess above €10.20/day (meal card) or €6.00/day (cash) for both 11% SS and IRS.
+- **2025 IRS Jovem (Art. 12.º-B CIRS):** Toggle benefit years 1–10 (100% / 75% / 50% / 25% up to 55× IAS = €28,737.50) with mandatory *englobamento* rate calculation and instant annual savings comparison, while reminding that 11% Segurança Social still applies.
+- **100% Local & Printable:** Zero tracking of salary inputs, shareable anonymous `#fragment` link, UTF-8 CSV export, and clean A4 print/PDF output.
 
 ## Page views
 
@@ -8,35 +17,19 @@ On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) co
 
 ## Updates and offline use
 
-Browser tabs check for a new release each time you open or reload the page. An installed app keeps a separate copy. Use **? → Check for updates and install** in the installed app to upgrade it. If you have work in progress, reopen the app after finishing. Both modes can use their last complete copy offline. Clearing site data can remove cached versions.
+Browser tabs check for a new release each time you open or reload the page. An installed app keeps a separate copy. Use **? → Check for updates and install** in the installed app to upgrade it. Both modes work offline using their last complete cached copy.
 
-To keep a version, download its offline HTML before updating. The saved file stays on that version even when connected to the internet. Keep the old file and download a new copy after updating the website.
-
-With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open the saved file in a browser with JavaScript enabled. Download it again for updates.
-
-For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app.
-
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Only the language preference is saved locally.
-
-## Version history
-
-Open Help (?) and expand **Version history** while online. The three most recent older releases appear first. Choose **Open** to try a fixed version in a separate tab or **Download** to keep its standalone HTML. Each release has separate preferences. Your current tab and installed version stay in place.
-
-On an authorized release, `node tools/publish.mjs` archives the previous published build and keeps the preview number. Verify the previous deployment first. To backfill a reviewed release, run `node tools/history.mjs <full-commit-id>` with its confirmed Git ID on the history of `origin/main`. Check the resulting `history/index.json`, matching HTML, license and isolated storage. Exclude unsafe versions in `tools/blocked-versions.json` and remove their files and index entries.
+With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML** to save a standalone single-file copy. Language selection is inside **?** (`pt` and `en` during Beta; unsupported primary languages fall back to `en`).
 
 ## Development
 
-Use Node.js 22.15+ or 24+ and Git. Run from the project root.
+Use Node.js 22.15+ or 24+ and Git. Run from the project root:
 
 ```sh
 node tools/prepare-preview.mjs
 node --test tools/verify.mjs
 node tools/preview.mjs
 ```
-
-Check that origin/main reflects the last push. The first preview uses v001. Changes after a release use its next number. Starting the preview server also prepares the version and offline build. Repeat the preparation command after edits to regenerate the download without advancing the number. An unchanged published checkout keeps its original version.
-
-Open [the preview](http://127.0.0.1:4173/). A different port can be passed as the last argument. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Fill all 18 localized display names in `tools/directory-names.json` before publishing. Both Chinese entries need Chinese text. The initial test skips an entirely blank map. The publisher always checks the names before archiving or pushing and verifies the preview number against the remote. The publisher uses the sibling webapp-kit and webApps checkouts and authenticated GitHub CLI to verify the public deployment and update the shared directory. Retry the same command after fixing a failed sync. Check the live UI separately.
 
 ## Author and license
 

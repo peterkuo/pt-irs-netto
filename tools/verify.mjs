@@ -9,6 +9,7 @@ import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const calc = createRequire(import.meta.url)('../calc.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
 test('manual update instructions require a visible update control', () => {
@@ -19,17 +20,23 @@ test('manual update instructions require a visible update control', () => {
   assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
 });
 
-test('18 languages, complete labels and primary language fallback', () => {
-  assert.equal(Object.keys(messages).length,18);
+test('(A) PT region-locked UI supports pt and en with safe primary-language fallback', () => {
+  assert.deepEqual(Object.keys(messages).sort(), ['en', 'pt']);
+  const page = read('index.html');
   for (const [lang, t] of Object.entries(messages)) {
-    assert.equal(detectLanguage([lang]),lang);
-    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
+    assert.equal(detectLanguage([lang]), lang);
+    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(), lang + ' ' + field);
+    for (const [, field] of page.matchAll(/data-text(?:-[a-z]+)?="([^"]+)"/g)) {
+      assert.ok(t[field], lang + ' missing ' + field);
+    }
   }
-  assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
-  assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
-  assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');
-  assert.equal(detectLanguage([], 'fr-CA'),'fr');
+  assert.match(page, /<html\b[^>]*\bdata-region="PT"/);
+  assert.equal(detectLanguage(['pt-PT']), 'pt');
+  assert.equal(detectLanguage(['pt-BR']), 'pt');
+  assert.equal(detectLanguage(['pl-PL', 'pt-PT']), 'en');
+  assert.equal(detectLanguage(['zh-TW']), 'en');
+  assert.equal(detectLanguage([], 'pt-PT'), 'pt');
+  assert.equal(detectLanguage([], 'fr-CA'), 'en');
 });
 
 test('one portable file with same version and full license', () => {
@@ -107,9 +114,8 @@ test('Help distinguishes browser and installed updates from fixed offline files'
     assert.ok(t.updates.includes(t.checkUpdate) && t.downloadHelp.includes('HTML'));
     assert.ok(t.updates && t.browserUpdates && t.updates !== t.browserUpdates && t.fixedVersion.includes('HTML'));
   }
-  assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
   assert.match(page, /<dialog\b(?:(?!<\/dialog>)[\s\S])*id="update"/);
-  assert.match(messages['zh-TW'].fixedVersion, /即使連網也不會自動更新/);
+  assert.doesNotMatch(page.match(/<header\b[\s\S]*?<\/header>/i)?.[0] || '', /id="language"/, 'R127: #language must be inside help dialog, not header');
 });
 
 test('a download keeps the blank HTML for the displayed release', async () => {
@@ -200,13 +206,10 @@ test('reserve extra space below the top inset', () => {
   assert.match(css, /--top-gap:\s*[1-9]\d*px/);
 });
 
-test('localized public directory names', t => {
+test('localized public directory names (all 18 languages)', () => {
   const names = JSON.parse(read('tools/directory-names.json'));
-  assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
-  if (Object.values(names).every(name => name === '')) {
-    return t.skip('Starter only. Fill all 18 names in tools/directory-names.json before publishing.');
-  }
-  validateDirectoryNames(names);
+  assert.equal(Object.keys(names).length, 18);
+  validateDirectoryNames(names, 'pt-irs-netto');
 });
 
 test('browser launches advance independently from installed windows, including offline retries',async()=>{
@@ -369,4 +372,76 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
     const wired = new RegExp(`(['"\`#])${escaped}\\b`).test(scripts);
     assert.ok(wired, `Orphan <${tag} id="${id}"> in index.html is never referenced by any script`);
   }
+});
+
+test('LAW_META, Date.UTC reviewDue, PT 14-month cent conservation & IRS Jovem boundaries', () => {
+  assert.equal(calc.LAW_META.region, 'PT');
+  assert.equal(calc.LAW_META.taxYear, '2025-2026');
+  assert.match(calc.LAW_META.effectiveFrom, /^\d{4}-\d{2}-\d{2}$/);
+  assert.match(calc.LAW_META.reviewDue, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(calc.LAW_META.authority.length > 5);
+  assert.match(calc.LAW_META.officialUrl, /^https:\/\//);
+
+  // reviewDue Date.UTC boundary check
+  assert.equal(calc.isLawReviewDue(new Date('2026-12-31T23:59:59Z')), false);
+  assert.equal(calc.isLawReviewDue(new Date('2027-01-01T00:00:00Z')), true);
+
+  // Cent conservation across all schedules, meal types, and salary levels
+  for (const monthlyGrossCents of [87000, 150000, 200000, 350000, 1000000]) {
+    for (const schedule of ['14x', 'duodecimos50', 'duodecimos100']) {
+      for (const mealType of ['card', 'cash', 'none']) {
+        for (const irsJovemEnabled of [false, true]) {
+          const res = calc.calculateNet({
+            monthlyGrossCents,
+            schedule,
+            mealType,
+            mealDailyCents: mealType === 'card' ? 1200 : 750,
+            mealDays: 22,
+            irsJovemEnabled,
+            irsJovemYear: 2
+          });
+          assert.equal(res.annualNetCashCents + res.annualMealExemptCents, res.annualNetTotalCents);
+          assert.equal(res.annualTotalCompCents - res.annualSSCents - res.annualIrsCents, res.annualNetTotalCents);
+          assert.equal(res.netCashSlots.reduce((a, b) => a + b, 0), res.annualNetCashCents);
+          assert.equal(res.ssSlots.reduce((a, b) => a + b, 0), res.annualSSCents);
+          assert.equal(res.irsSlots.reduce((a, b) => a + b, 0), res.annualIrsCents);
+          assert.equal(res.grossSlots.reduce((a, b) => a + b, 0), res.annualGrossTaxableCents);
+        }
+      }
+    }
+  }
+
+  // Meal allowance tax-free limits: €10.20 card / €6.00 cash
+  const cardExact = calc.calculateNet({ monthlyGrossCents: 200000, mealType: 'card', mealDailyCents: 1020, mealDays: 22 });
+  assert.equal(cardExact.annualMealTaxableCents, 0);
+  assert.equal(cardExact.annualSSCents, Math.round(2800000 * 0.11));
+
+  const cashExcess = calc.calculateNet({ monthlyGrossCents: 200000, mealType: 'cash', mealDailyCents: 700, mealDays: 20 });
+  // €1.00 excess/day * 20 days * 11 months = €220.00 (22000 cents) taxable
+  assert.equal(cashExcess.annualMealTaxableCents, 22000);
+  assert.equal(cashExcess.annualSSCents, Math.round((2800000 + 22000) * 0.11));
+
+  // SMN €870/mo (14x = €12,180) protected by Mínimo de Existência -> €0 IRS, 11% SS
+  const smn = calc.calculateNet({ monthlyGrossCents: 87000, mealType: 'none' });
+  assert.equal(smn.annualIrsCents, 0);
+  assert.equal(smn.annualSSCents, Math.round(1218000 * 0.11));
+
+  // IRS Jovem Year 1 (100% up to 55 * IAS = €28,737.50) -> €0 IRS on €28,000, 11% SS still applies
+  const jovem1 = calc.calculateNet({ monthlyGrossCents: 200000, mealType: 'card', mealDailyCents: 1020, irsJovemEnabled: true, irsJovemYear: 1 });
+  assert.equal(jovem1.irsJovemExemptCents, 2800000);
+  assert.equal(jovem1.annualIrsCents, 0);
+  assert.equal(jovem1.annualSSCents, Math.round(2800000 * 0.11));
+  assert.ok(jovem1.irsJovemSavedCents > 300000);
+
+  // IRS Jovem cap enforcement when gross > €28,737.50 (e.g. €3,500 * 14 = €49,000)
+  const jovemCap = calc.calculateNet({ monthlyGrossCents: 350000, mealType: 'none', irsJovemEnabled: true, irsJovemYear: 1 });
+  assert.equal(jovemCap.irsJovemExemptCents, calc.IRS_JOVEM_CAP_CENTS);
+  assert.ok(jovemCap.annualIrsCents > 0);
+
+  // Parsing & hash roundtrip
+  assert.equal(calc.parseEuroCents('2.500,75 €'), 250075);
+  assert.equal(calc.parseEuroCents('2,500.75'), 250075);
+  const sample = { ...calc.defaultState(), monthlyGrossCents: 234500, schedule: 'duodecimos50', irsJovemEnabled: true, irsJovemYear: 4 };
+  const decoded = calc.decodeHashState(calc.encodeHashState(sample));
+  assert.deepEqual(decoded, sample);
 });

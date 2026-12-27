@@ -22,4 +22,7 @@
 
 ## 本專案特有需求
 
-由接手 AI 依需求填入。
+- **地區與法規分類**：**(A) 類硬法規／硬格式地區限定 App**，`data-region="PT"`（Portugal Continente 2025–2026 CIRS / OE 2025）。
+- **Beta 雙語豁免**：目前 `v001 · Beta` 採雙語 `[pt, en]` UI（未支援首選語系回退 `en`），`#language` 收進「？」頂端（R127）；日後摘除 `Beta` 轉正式版前必補齊全 18 語系 UI 與實機驗證。
+- **法規年度常數與跨年度黃條**：`calc.js` 導出 `LAW_META`（`region: 'PT'`, `taxYear: '2025-2026'`, `reviewDue: '2027-01-01'`）；若系統日期跨過 `reviewDue`，顯示低調黃色警示條提醒以最新官方公告為準，仍保持開放試算（R130）。
+- **運算基準**：所有金額一律以**整數歐分**與餘數分配守恆計算（`annualNetCashCents + annualMealExemptCents === annualNetTotalCents`）；日期邊界比對採 `Date.UTC()`。

@@ -1,41 +1,42 @@
 # pt-irs-netto 接手紀錄
 
-## 施工前查核與適用條件
+## 專案定位與目前狀態（2026-12-28）
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+- **Slug / 資料夾**：`pt-irs-netto`（`C:\projects\webApp\pt-irs-netto`）
+- **顯示名稱**：`PT 14-Month Net & IRS`（繁中：`葡萄牙 14 薪與 IRS Jovem 實領`）
+- **地區分類**：**(A) 類硬法規／硬格式地區限定 App**，`data-region="PT"`（Portugal Continente 2025–2026 CIRS / OE 2025）
+- **目前版本**：`v001 · Beta`（`version.js` = `v001`，頁首低調純文字 `v001 · Beta by TaiOne`）
+- **UI 語系**：Beta 期雙語 `[pt, en]`（不支援語系回退 `en`），`#language` 收折進「？」頂端（R127）；摘除 `Beta` 轉正前須補齊全 18 語系 UI 與實機驗證。
+- **發布狀態**：已完成開發、硬防線、獨立評審團 2.1 驗收與乾淨本機提交，**待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 directory-queue**（嚴禁各開發對話各自執行 `gh repo create`）。
 
-## 預覽編號
+## 硬防線與評審團 2.1 驗收紀錄
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+- `node tools/icons.mjs` + `node tools/prepare-preview.mjs`：已產生幾何歐元／雙槓圖示與 `v001` 單檔離線版 `offline.html`。
+- `node --test tools/verify.mjs`：**20 / 20 全數通過**（含 `LAW_META`、`Date.UTC` 跨年度測試、14 薪／Duodécimos 整數分守恆、餐費 €6/€10.20 門檻、2025 IRS Jovem 1–10 年與 55×IAS 上限、Mínimo de Existência、18 語 `directory-names.json`、R110/R127/SW 白名單）。
+- `node ../webapp-kit/tools/stability-lint.mjs pt-irs-netto --strict`：**0 error(s), 0 warn(s)**。
+- `node ../webapp-kit/tools/stability-smoke.mjs pt-irs-netto`：**8 / 8 關卡通過**。
+- **獨立唯讀「評審團 2.1」實機截圖審查**：
+  - 第 1 輪 `88 / 100`（發現 `@media print` 漏印 `[hidden]`、手機 `390×844` 預設膠囊截字與餐費雙欄錯位、`pt` 語系 3 處硬編碼英文）→ 當場修繕並重跑全套硬防線與重拍截圖。
+  - 第 2 輪複驗：**`94 / 100`（7 / 7 合規底線全 Pass，零 P0 / P1）**；桌機 `1280×800` `shRatio=1.08`、手機 `390×844` `shRatio=1.24`/`1.43`、頂列高度雙端皆 `44px`、無水平溢位。
+- **待實機項目**：iPhone Safari / Android Chrome 實機「加入主畫面」與列印預覽尚未在實體手機操作（列為正式發布後待實機）。
 
-## 歷史版本
+## 公開清單 18 語系一句話自然簡介草稿（R040）
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
-
-## 正式站瀏覽統計
-
-- 使用 taione 的 GoatCounter，限定正式站 /pt-irs-netto/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
-
-## 共用測試清單
-
-依 webapp-kit 的 publishing.md 把 pt-irs-netto 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
-
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+- `en`: Estimate Portugal 14-month net pay, 11% Segurança Social, meal card limits, and 2025 IRS Jovem savings locally.
+- `zh-TW`: 試算葡萄牙 14 薪實領、11% 社保、餐卡免稅額與 2025 IRS Jovem 減免，純本機運算不留紀錄。
+- `zh-CN`: 试算葡萄牙 14 薪实领、11% 社保、餐卡免税额与 2025 IRS Jovem 减免，纯本地计算不留记录。
+- `ja`: ポルトガルの14ヶ月給与手取り、社会保険11%、食事手当非課税枠、IRS Jovem減税をオフライン試算。
+- `ko`: 포르투갈 14개월 실수령액, 사회보장 11%, 식대 비과세 한도 및 IRS Jovem 감면을 오프라인으로 계산합니다.
+- `es`: Calcula el salario neto de 14 pagas en Portugal, 11 % de Seguridad Social, dietas exentas e IRS Jovem 2025.
+- `pt`: Simule o salário líquido a 14 meses em Portugal, 11% de Segurança Social, subsídio de refeição e IRS Jovem 2025.
+- `fr`: Estimez votre salaire net sur 14 mois au Portugal, 11 % de cotisations sociales, titres-restaurant et IRS Jovem.
+- `de`: Berechne Portugals 14-Monats-Nettogehalt, 11 % Sozialabgaben, Essensgeld-Freibeträge und IRS Jovem 2025 offline.
+- `it`: Calcola lo stipendio netto su 14 mensilità in Portogallo, 11% previdenza, buoni pasto esenti e IRS Jovem 2025.
+- `ru`: Локальный расчёт нетто-зарплаты за 14 месяцев в Португалии, 11% соцвзносов, питания и льготы IRS Jovem 2025.
+- `tr`: Portekiz 14 maaş net gelirini, %11 sosyal güvenliği, yemek kartı istisnasını ve 2025 IRS Jovem indirimini hesaplayın.
+- `ar`: احسب صافي راتب ١٤ شهرًا في البرتغال واقتطاع ١١٪ وبدل الوجبات المعفى وإعفاء IRS Jovem محليًا.
+- `hi`: पुर्तगाल के 14-माह नेट वेतन, 11% सोशल सिक्योरिटी, भोजन भत्ता छूट और 2025 IRS Jovem बचत की ऑफ़लाइन गणना करें।
+- `bn`: পর্তুগালের ১৪-মাসের নিট বেতন, ১১% সোশ্যাল সিকিউরিটি, খাবারের ভাতা ও ২০২৫ IRS Jovem সাশ্রয় অফলাইনে হিসাব করুন।
+- `id`: Hitung gaji bersih 14 bulan Portugal, iuran sosial 11%, batas bebas pajak makan, dan IRS Jovem 2025 secara luring.
+- `vi`: Tính lương net 14 tháng tại Bồ Đào Nha, 11% bảo hiểm xã hội, phụ cấp ăn miễn thuế và ưu đãi IRS Jovem 2025.
+- `th`: คำนวณเงินเดือนสุทธิ 14 เดือนของโปรตุเกส ประกันสังคม 11% ค่าอาหารปลอดภาษี และลดหย่อน IRS Jovem 2025 แบบออฟไลน์
