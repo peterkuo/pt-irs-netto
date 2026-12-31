@@ -1,0 +1,163 @@
+{
+  "appId": "pt-irs-netto",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "grossMonthlyEur": "2000.00",
+    "paySchedule": "14x",
+    "mealType": "card",
+    "mealDailyEur": "10.46",
+    "maritalStatus": "single",
+    "dependents": "0"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": null,
+      "grouped": [
+        "2,000.00",
+        null
+      ],
+      "min": "100",
+      "max": "50000000",
+      "extra": [
+        ["920", 92000],
+        ["920.00", 92000],
+        ["2000.00", 200000],
+        ["3500.50", 350050],
+        ["-1.00", null],
+        ["2000.123", null]
+      ],
+      "basis": "PT-IRS-NETTO-GROSS: Strict positive EUR monthly salary parser (1.00..500000.00, 2 decimal places / cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "grossMonthlyField": {
+        "field": "grossMonthlyEur",
+        "outputId": "employeeSsMonthlyEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["1000.00", 11000],
+        "cases": [["", null], ["0.00", null], ["-50.00", null], ["500000.01", null], ["1,000.00", null], ["1000.123", null]],
+        "basis": "Monthly gross salary in EUR (1.00..500000.00, ungrouped, <=2dp)"
+      },
+      "mealDailyField": {
+        "field": "mealDailyEur",
+        "outputId": "annualMealTotalEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["10.46", 253132],
+        "cases": [["", null], ["-0.01", null], ["100.01", null], ["10.465", null]],
+        "basis": "Daily meal allowance in EUR (0.00..100.00, ungrouped, <=2dp)"
+      },
+      "payScheduleField": {
+        "field": "paySchedule",
+        "outputId": "subsidyNetEachEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["duodecimos100", 0],
+        "cases": [["", null], ["12x", null], ["weekly", null]],
+        "basis": "Payout schedule enum (14x, duodecimos50, duodecimos100)"
+      },
+      "mealTypeField": {
+        "field": "mealType",
+        "outputId": "annualMealExemptEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["cash", 148830],
+        "cases": [["", null], ["voucher", null], ["crypto", null]],
+        "basis": "Meal allowance type enum (card, cash, none)"
+      },
+      "maritalStatusField": {
+        "field": "maritalStatus",
+        "outputId": "topMarginalRateBps",
+        "evaluationDate": "2026-06-01",
+        "valid": ["married1", 1570],
+        "cases": [["", null], ["married2", null], ["divorced", null]],
+        "basis": "Marital filing status enum (single, married1)"
+      },
+      "dependentsField": {
+        "field": "dependents",
+        "outputId": "annualIrsEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["2", 298865],
+        "cases": [["", null], ["-1", null], ["11", null], ["1.5", null]],
+        "basis": "Dependents integer (0..10)"
+      }
+    },
+    "boundaries": {
+      "smn2026MinExistCliff": {
+        "field": "grossMonthlyEur",
+        "outputId": "annualIrsEur",
+        "evaluationDate": "2026-06-01",
+        "before": ["919.00", 0],
+        "at": ["920.00", 0],
+        "after": ["921.00", 1400],
+        "basis": "OE 2026 Mínimo de Existência at SMN €920.00/mo (14x = €12,880.00): €0 IRS at/below €920, €14.00 IRS at €921"
+      },
+      "deducaoEspecificaCrossover": {
+        "field": "grossMonthlyEur",
+        "outputId": "deducaoEspecificaEur",
+        "evaluationDate": "2026-06-01",
+        "before": ["2978.00", 458709],
+        "at": ["2979.00", 458766],
+        "after": ["2980.00", 458920],
+        "basis": "CIRS Art. 25.º 2026 Dedução Específica floor €4,587.09 (8.54 x IAS €537.13) vs 11% SS crossover at €2,978.63/mo"
+      },
+      "mealCardExemptLimit2026": {
+        "field": "mealDailyEur",
+        "outputId": "annualMealTaxableEur",
+        "evaluationDate": "2026-06-01",
+        "before": ["10.45", 0],
+        "at": ["10.46", 0],
+        "after": ["10.47", 242],
+        "basis": "Portaria n.º 51-B/2026/1 meal card exempt cap €10.46/day (€6.15 x 1.70)"
+      },
+      "solidarity80kCliff": {
+        "field": "grossMonthlyEur",
+        "outputId": "solidaritySurchargeEur",
+        "evaluationDate": "2026-06-01",
+        "before": ["6420.00", 0],
+        "at": ["6421.00", 14],
+        "after": ["6500.00", 2475],
+        "basis": "CIRS Art. 68.º-A Solidarity Surcharge 2.5% starts above €80,000 rendimento coletável"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "LAW-SPEC Case 1: 2026 SMN €920/mo, no meal -> €0 IRS (Mínimo de Existência €12,880)", {"grossMonthlyEur": "920.00", "mealType": "none", "mealDailyEur": "0.00"}, {"annualBaseGrossEur": 1288000, "employeeSsMonthlyEur": 10120, "employerSsMonthlyEur": 21850, "employeeSsAnnualEur": 141680, "employerSsAnnualEur": 305900, "deducaoEspecificaEur": 458709, "annualTaxableIncomeEur": 829291, "irsBracketTaxEur": 103661, "annualIrsEur": 0, "minExistApplied": true, "annualNetTotalEur": 1146320, "workingMonthNetEur": 81880, "subsidyNetEachEur": 81880, "avgMonthlyNet12Eur": 95527, "topMarginalRateBps": 1250, "effectiveIrsRateBps": 0}, "14x920=12880 -> Min Exist €12,880 zeroes IRS; SS 11%=101.20/mo (1416.80/yr)"],
+    ["O02", "LAW-SPEC Case 2: €1,000/mo, no meal -> SS €110/€237.50, Min Exist caps IRS at €1,120", {"grossMonthlyEur": "1000.00", "mealType": "none", "mealDailyEur": "0.00"}, {"annualBaseGrossEur": 1400000, "employeeSsMonthlyEur": 11000, "employerSsMonthlyEur": 23750, "employeeSsAnnualEur": 154000, "employerSsAnnualEur": 332500, "deducaoEspecificaEur": 458709, "annualTaxableIncomeEur": 941291, "irsBracketTaxEur": 121088, "annualIrsEur": 112000, "minExistApplied": true, "annualNetTotalEur": 1134000, "workingMonthNetEur": 81000, "avgMonthlyNet12Eur": 94500}, "14x1000=14000; taxable=9412.91; B1+B2=1210.88 capped by 14000-12880=1120.00"],
+    ["O03", "LAW-SPEC Case 3: Default €2,000/mo + €10.46 card (14x) -> OE 2026 Brackets 1-5", {}, {"annualBaseGrossEur": 2800000, "annualMealTotalEur": 253132, "annualMealExemptEur": 253132, "annualMealTaxableEur": 0, "employeeSsMonthlyEur": 22000, "employerSsMonthlyEur": 47500, "employeeSsAnnualEur": 308000, "employerSsAnnualEur": 665000, "deducaoEspecificaEur": 458709, "annualTaxableIncomeEur": 2341291, "irsBracketTaxEur": 418865, "solidaritySurchargeEur": 0, "annualIrsEur": 418865, "minExistApplied": false, "annualNetTotalEur": 2326267, "workingMonthNetEur": 171093, "subsidyNetEachEur": 148081, "avgMonthlyNet12Eur": 193856, "employerTotalCostEur": 3718132, "topMarginalRateBps": 3110}, "28000-4587.09=23412.91 -> B5 4087.918+323.91*0.311=4188.65; meal exempt=2531.32"],
+    ["O04", "LAW-SPEC Case 4: €1,200/mo, no meal -> OE 2026 B1-B2 exact 15.7% rate", {"grossMonthlyEur": "1200.00", "mealType": "none", "mealDailyEur": "0.00"}, {"annualBaseGrossEur": 1680000, "employeeSsAnnualEur": 184800, "deducaoEspecificaEur": 458709, "annualTaxableIncomeEur": 1221291, "irsBracketTaxEur": 165048, "annualIrsEur": 165048, "minExistApplied": false, "annualNetTotalEur": 1330152, "topMarginalRateBps": 1570}, "16800-4587.09=12212.91 -> 8342*12.5%+3870.91*15.7%=1042.75+607.73=1650.48"],
+    ["O05", "LAW-SPEC Case 5: €8,000/mo, no meal -> Solidarity 2.5% (€492.00) & B9 48%", {"grossMonthlyEur": "8000.00", "mealType": "none", "mealDailyEur": "0.00"}, {"annualBaseGrossEur": 11200000, "employeeSsAnnualEur": 1232000, "deducaoEspecificaEur": 1232000, "annualTaxableIncomeEur": 9968000, "irsBracketTaxEur": 3645913, "solidaritySurchargeEur": 49200, "annualIrsEur": 3695113, "annualNetTotalEur": 6272887, "topMarginalRateBps": 4800}, "112000-12320=99680; B9=36459.13; solidarity 2.5%*(99680-80000)=492.00"],
+    ["O06", "LAW-SPEC Case 6: €25,000/mo, no meal -> Solidarity 2.5%+5.0% (€7,325.00)", {"grossMonthlyEur": "25000.00", "mealType": "none", "mealDailyEur": "0.00"}, {"annualBaseGrossEur": 35000000, "employeeSsAnnualEur": 3850000, "deducaoEspecificaEur": 3850000, "annualTaxableIncomeEur": 31150000, "irsBracketTaxEur": 13813273, "solidaritySurchargeEur": 732500, "annualIrsEur": 14545773, "annualNetTotalEur": 16604227, "topMarginalRateBps": 4800}, "350000-38500=311500; sol=170000*2.5%+61500*5%=4250+3075=7325.00"],
+    ["O07", "2026 SMN €920/mo + €10.46 card -> €0 IRS, tax-free meal boosts take-home", {"grossMonthlyEur": "920.00"}, {"annualMealExemptEur": 253132, "annualIrsEur": 0, "minExistApplied": true, "annualNetTotalEur": 1399452, "workingMonthNetEur": 104892}, "11463.20 cash + 2531.32 exempt meal = 13994.52; month 818.80+230.12=1048.92"],
+    ["O08", "Low salary €300/mo below Dedução Específica -> Dedução capped at gross, €0 taxable", {"grossMonthlyEur": "300.00", "mealType": "none", "mealDailyEur": "0.00"}, {"annualBaseGrossEur": 420000, "employeeSsAnnualEur": 46200, "deducaoEspecificaEur": 420000, "annualTaxableIncomeEur": 0, "annualIrsEur": 0, "minExistApplied": false, "annualNetTotalEur": 373800}, "4200 < 4587.09 -> deducao capped at 4200 -> 0 taxable -> 0 IRS"],
+    ["O09", "Minimal valid €1.00/mo boundary -> HALF_UP SS & €0 IRS", {"grossMonthlyEur": "1.00", "mealType": "none", "mealDailyEur": "0.00"}, {"annualBaseGrossEur": 1400, "employeeSsMonthlyEur": 11, "employerSsMonthlyEur": 24, "employeeSsAnnualEur": 154, "deducaoEspecificaEur": 1400, "annualTaxableIncomeEur": 0, "annualIrsEur": 0, "annualNetTotalEur": 1246}, "1*23.75%=0.2375->0.24; 14*11%=1.54; net=12.46"],
+    ["O10", "Just above SMN €921/mo -> Min Exist caps IRS at €14.00", {"grossMonthlyEur": "921.00", "mealType": "none", "mealDailyEur": "0.00"}, {"annualBaseGrossEur": 1289400, "employeeSsAnnualEur": 141834, "annualTaxableIncomeEur": 830691, "irsBracketTaxEur": 103836, "annualIrsEur": 1400, "minExistApplied": true, "annualNetTotalEur": 1146166}, "12894-12880=14.00 cap < 1038.36 bracket tax"],
+    ["O11", "€950/mo crosses B1->B2 (€8,712.91 taxable), Min Exist caps IRS at €420", {"grossMonthlyEur": "950.00", "mealType": "none", "mealDailyEur": "0.00"}, {"annualTaxableIncomeEur": 871291, "irsBracketTaxEur": 110098, "annualIrsEur": 42000, "minExistApplied": true, "topMarginalRateBps": 1570}, "13300-4587.09=8712.91 in B2; 13300-12880=420.00 cap"],
+    ["O12", "Bracket 3 (21.2%): €1,500/mo, no meal", {"grossMonthlyEur": "1500.00", "mealType": "none", "mealDailyEur": "0.00"}, {"annualBaseGrossEur": 2100000, "employeeSsAnnualEur": 231000, "annualTaxableIncomeEur": 1641291, "irsBracketTaxEur": 252031, "annualIrsEur": 252031, "annualNetTotalEur": 1616969, "topMarginalRateBps": 2120}, "21000-4587.09=16412.91 in B3; 1709.215+3825.91*0.212=2520.31"],
+    ["O13", "Bracket 4 (24.1%): €1,800/mo, no meal", {"grossMonthlyEur": "1800.00", "mealType": "none", "mealDailyEur": "0.00"}, {"annualBaseGrossEur": 2520000, "employeeSsAnnualEur": 277200, "annualTaxableIncomeEur": 2061291, "irsBracketTaxEur": 349118, "annualIrsEur": 349118, "annualNetTotalEur": 1893682, "topMarginalRateBps": 2410}, "25200-4587.09=20612.91 in B4; 2822.427+2774.91*0.241=3491.18"],
+    ["O14", "Bracket 6 (34.9%) & SS > Dedução floor: €3,000/mo, no meal", {"grossMonthlyEur": "3000.00", "mealType": "none", "mealDailyEur": "0.00"}, {"annualBaseGrossEur": 4200000, "employeeSsAnnualEur": 462000, "deducaoEspecificaEur": 462000, "annualTaxableIncomeEur": 3738000, "irsBracketTaxEur": 883577, "annualIrsEur": 883577, "annualNetTotalEur": 2854423, "topMarginalRateBps": 3490}, "SS 4620 > 4587.09 -> deducao=4620; taxable=37380 in B6 -> 8835.77"],
+    ["O15", "Dedução Específica crossover below: €2,978/mo uses €4,587.09 floor", {"grossMonthlyEur": "2978.00", "mealType": "none", "mealDailyEur": "0.00"}, {"employeeSsAnnualEur": 458612, "deducaoEspecificaEur": 458709, "annualTaxableIncomeEur": 3710491, "irsBracketTaxEur": 873977}, "SS 4586.12 < 4587.09 floor"],
+    ["O16", "Dedução Específica crossover above: €2,979/mo uses 11% SS (€4,587.66)", {"grossMonthlyEur": "2979.00", "mealType": "none", "mealDailyEur": "0.00"}, {"employeeSsAnnualEur": 458766, "deducaoEspecificaEur": 458766, "annualTaxableIncomeEur": 3711834}, "SS 4587.66 > 4587.09 floor"],
+    ["O17", "Bracket 7 (43.1%): €3,500/mo, no meal", {"grossMonthlyEur": "3500.00", "mealType": "none", "mealDailyEur": "0.00"}, {"annualBaseGrossEur": 4900000, "employeeSsAnnualEur": 539000, "deducaoEspecificaEur": 539000, "annualTaxableIncomeEur": 4361000, "irsBracketTaxEur": 1105268, "annualIrsEur": 1105268, "annualNetTotalEur": 3255732, "topMarginalRateBps": 4310}, "49000-5390=43610 in B7; 10828.563+520*0.431=11052.68"],
+    ["O18", "Bracket 8 (44.6%): €4,500/mo, no meal", {"grossMonthlyEur": "4500.00", "mealType": "none", "mealDailyEur": "0.00"}, {"annualBaseGrossEur": 6300000, "employeeSsAnnualEur": 693000, "annualTaxableIncomeEur": 5607000, "irsBracketTaxEur": 1656550, "solidaritySurchargeEur": 0, "annualIrsEur": 1656550, "annualNetTotalEur": 3950450, "topMarginalRateBps": 4460}, "63000-6930=56070 in B8; 12326.719+9504*0.446=16565.50"],
+    ["O19", "Just below Solidarity €80k: €6,400/mo (€79,744 taxable) -> €0 solidarity", {"grossMonthlyEur": "6400.00", "mealType": "none", "mealDailyEur": "0.00"}, {"annualTaxableIncomeEur": 7974400, "irsBracketTaxEur": 2712411, "solidaritySurchargeEur": 0, "annualIrsEur": 2712411, "topMarginalRateBps": 4460}, "79744 <= 80000 -> 0 solidarity"],
+    ["O20", "Just above Solidarity €80k in B8: €6,500/mo (€80,990 taxable) -> €24.75 solidarity", {"grossMonthlyEur": "6500.00", "mealType": "none", "mealDailyEur": "0.00"}, {"annualTaxableIncomeEur": 8099000, "irsBracketTaxEur": 2767982, "solidaritySurchargeEur": 2475, "annualIrsEur": 2770457, "topMarginalRateBps": 4460}, "990*2.5%=24.75 solidarity while still in B8 (44.6%)"],
+    ["O21", "50% Duodécimos on €2,000/mo + €10.46 card -> identical annual tax, higher monthly net", {"paySchedule": "duodecimos50"}, {"annualIrsEur": 418865, "annualNetTotalEur": 2326267, "subsidyNetEachEur": 74041, "workingMonthNetEur": 183433}, "20731.35/28=740.41 subsidy; 20731.35*13/168+230.12=1834.33"],
+    ["O22", "100% Duodécimos on €2,000/mo + €10.46 card -> €0 separate subsidies", {"paySchedule": "duodecimos100"}, {"annualIrsEur": 418865, "annualNetTotalEur": 2326267, "subsidyNetEachEur": 0, "workingMonthNetEur": 195773}, "20731.35/12+230.12=1957.73"],
+    ["O23", "Meal cash at exact 2026 limit €6.15/day -> €1,488.30 exempt, €0 taxable", {"mealType": "cash", "mealDailyEur": "6.15"}, {"annualMealTotalEur": 148830, "annualMealExemptEur": 148830, "annualMealTaxableEur": 0, "annualIrsEur": 418865, "annualNetTotalEur": 2221965, "workingMonthNetEur": 161611}, "6.15*242=1488.30 exempt; month 1480.81+135.30=1616.11"],
+    ["O24", "Meal cash excess: €10.00/day -> €931.70 taxable added to SS & IRS", {"mealType": "cash", "mealDailyEur": "10.00"}, {"annualMealTotalEur": 242000, "annualMealExemptEur": 148830, "annualMealTaxableEur": 93170, "employeeSsAnnualEur": 318249, "annualTaxableIncomeEur": 2434461, "irsBracketTaxEur": 447841, "annualNetTotalEur": 2275910}, "3.85*242=931.70 taxable; gross=28931.70; SS=3182.49; IRS=4478.41"],
+    ["O25", "Meal card excess: €15.00/day -> €1,098.68 taxable added to SS & IRS", {"mealType": "card", "mealDailyEur": "15.00"}, {"annualMealTotalEur": 363000, "annualMealExemptEur": 253132, "annualMealTaxableEur": 109868, "employeeSsAnnualEur": 320085, "annualTaxableIncomeEur": 2451159, "irsBracketTaxEur": 453034}, "4.54*242=1098.68 taxable; gross=29098.68; SS=3200.85; IRS=4530.34"],
+    ["O26", "Meal none ignores non-zero mealDailyEur (€10.46)", {"mealType": "none", "mealDailyEur": "10.46"}, {"annualMealTotalEur": 0, "annualMealExemptEur": 0, "annualMealTaxableEur": 0, "annualIrsEur": 418865, "annualNetTotalEur": 2073135}, "mealType=none zeroes all meal allowance amounts"],
+    ["O27", "Meal card with €0.00/day yields €0 meal", {"mealType": "card", "mealDailyEur": "0.00"}, {"annualMealTotalEur": 0, "annualMealExemptEur": 0, "annualMealTaxableEur": 0, "annualIrsEur": 418865, "annualNetTotalEur": 2073135}, "0 daily meal -> 0 total/exempt/taxable"],
+    ["O28", "Married 1 earner (Quociente Conjugal 2x) on €2,000/mo, no meal", {"maritalStatus": "married1", "mealType": "none", "mealDailyEur": "0.00"}, {"annualTaxableIncomeEur": 2341291, "irsBracketTaxEur": 314194, "annualIrsEur": 314194, "topMarginalRateBps": 1570, "annualNetTotalEur": 2177806}, "perHolder=11706.46 in B2 -> 1570.97*2=3141.94 (saves €1,046.71 vs single)"],
+    ["O29", "Dependents credit (2x €600 = €1,200) on €2,000/mo + €10.46 card", {"dependents": "2"}, {"irsBracketTaxEur": 418865, "annualIrsEur": 298865, "annualNetTotalEur": 2446267}, "4188.65 - 1200 = 2988.65"],
+    ["O30", "Dependents credit floors IRS at €0 (3x €600 > €1,650.48 on €1,200/mo)", {"grossMonthlyEur": "1200.00", "mealType": "none", "mealDailyEur": "0.00", "dependents": "3"}, {"irsBracketTaxEur": 165048, "annualIrsEur": 0, "minExistApplied": false, "annualNetTotalEur": 1495200}, "max(0, 1650.48 - 1800) = 0"],
+    ["O31", "Married 1 earner + 2 dependents on €4,000/mo, no meal", {"grossMonthlyEur": "4000.00", "maritalStatus": "married1", "dependents": "2", "mealType": "none", "mealDailyEur": "0.00"}, {"annualTaxableIncomeEur": 4984000, "irsBracketTaxEur": 931472, "annualIrsEur": 811472, "topMarginalRateBps": 3110, "annualNetTotalEur": 4172528}, "perHolder=24920 in B5 -> 4657.36*2=9314.72 - 1200 = 8114.72"],
+    ["O32", "Married 1 earner avoids Solidarity Surcharge at €8,000/mo, no meal", {"grossMonthlyEur": "8000.00", "maritalStatus": "married1", "mealType": "none", "mealDailyEur": "0.00"}, {"annualTaxableIncomeEur": 9968000, "irsBracketTaxEur": 2757384, "solidaritySurchargeEur": 0, "annualIrsEur": 2757384, "topMarginalRateBps": 4460}, "perHolder=49840 < 80000 -> €0 solidarity; B8 13786.92*2=27573.84"],
+    ["O33", "Solidarity 5% threshold crossing: €20,100/mo (€250,446 taxable)", {"grossMonthlyEur": "20100.00", "mealType": "none", "mealDailyEur": "0.00"}, {"annualTaxableIncomeEur": 25044600, "solidaritySurchargeEur": 427230, "topMarginalRateBps": 4800}, "170000*2.5%+446*5%=4250+22.30=4272.30"],
+    ["O34", "Preset senior3500: €3,500/mo, 100% Duodécimos, €10.46 card", {"grossMonthlyEur": "3500.00", "paySchedule": "duodecimos100"}, {"annualIrsEur": 1105268, "employeeSsAnnualEur": 539000, "annualMealExemptEur": 253132, "annualNetTotalEur": 3508864, "subsidyNetEachEur": 0, "workingMonthNetEur": 294323, "employerTotalCostEur": 6316882}, "32557.32/12+230.12=2943.23/mo; employer total 49000+2531.32+11637.50=63168.82"]
+  ]
+}

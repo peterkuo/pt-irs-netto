@@ -1,0 +1,73 @@
+{
+  "slug": "pt-irs-netto",
+  "region": "PT",
+  "modelFamily": "M01",
+  "defaultLang": "pt",
+  "themeColor": "#15803d",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "PT 14-Month Net & IRS (Portugal)",
+  "displayNameZh": "葡萄牙 14 薪與 IRS 實領計算機",
+  "shortName": "PT IRS Netto",
+  "descriptionEn": "Calculate 2026 Portugal 14-month net salary offline: OE 2026 CIRS Art. 68 progressive brackets (12.5%–48.0%), Art. 68-A solidarity surcharge, 11% Segurança Social, 2026 SMN (€920) Mínimo de Existência (€12,880), IAS €537.13 Dedução Específica (€4,587.09), and meal allowance (€10.46 card / €6.15 cash).",
+  "langs": ["pt", "en", "zh-TW"],
+  "presets": {
+    "smn2026": {
+      "grossMonthlyEur": "920.00",
+      "paySchedule": "14x",
+      "mealType": "card",
+      "mealDailyEur": "10.46",
+      "maritalStatus": "single",
+      "dependents": "0"
+    },
+    "mid2000": {
+      "grossMonthlyEur": "2000.00",
+      "paySchedule": "14x",
+      "mealType": "card",
+      "mealDailyEur": "10.46",
+      "maritalStatus": "single",
+      "dependents": "0"
+    },
+    "senior3500": {
+      "grossMonthlyEur": "3500.00",
+      "paySchedule": "duodecimos100",
+      "mealType": "card",
+      "mealDailyEur": "10.46",
+      "maritalStatus": "single",
+      "dependents": "0"
+    },
+    "high8000": {
+      "grossMonthlyEur": "8000.00",
+      "paySchedule": "14x",
+      "mealType": "none",
+      "mealDailyEur": "0.00",
+      "maritalStatus": "single",
+      "dependents": "0"
+    }
+  },
+  "directoryNames": {
+    "en": "PT 14-Month Net & IRS (Portugal)",
+    "zh-TW": "葡萄牙 14 薪與 IRS Jovem 實領",
+    "zh-CN": "葡萄牙 14 薪与 IRS Jovem 实领",
+    "ja": "ポルトガル14ヶ月給与・IRS計算",
+    "ko": "포르투갈 14개월 실수령·IRS 계산기",
+    "es": "Salario Neto 14 Pagas e IRS (Portugal)",
+    "pt": "Salário Líquido 14 Meses & IRS (PT)",
+    "fr": "Salaire Net 14 Mois & IRS (Portugal)",
+    "de": "Portugal 14-Monats-Netto & IRS",
+    "it": "Stipendio Netto 14 Mesi & IRS (PT)",
+    "ru": "Нетто-зарплата 14 мес. и IRS (Португалия)",
+    "tr": "Portekiz 14 Maaş Net ve IRS Hesaplama",
+    "ar": "صافي الراتب 14 شهرًا وضريبة IRS (البرتغال)",
+    "hi": "पुर्तगाल 14-माह नेट वेतन व IRS",
+    "bn": "পর্তুগাল ১৪-মাস নিট বেতন ও IRS",
+    "id": "Gaji Bersih 14 Bulan & IRS (Portugal)",
+    "vi": "Lương Net 14 Tháng & IRS (Bồ Đào Nha)",
+    "th": "เงินเดือนสุทธิ 14 เดือนและ IRS (โปรตุเกส)"
+  },
+  "lawScopeZh": "葡萄牙 2026 年 14 薪實領與 IRS（OE 2026 Art. 68 九級累進 12.5%–48.0%、Art. 68-A 團結附加稅、11% 社會保險、2026 SMN €920 最低維生額 €12,880、IAS €537.13 特定扣除 €4,587.09、餐費津貼 €10.46/€6.15）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "葡萄牙 2026 14 薪實領、IRS 累進稅率、11% 社保與餐費津貼即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（年實領、工作月實領、年 IRS）與完整明細",
+  "phoneReasonZh": "行動裝置快速試算葡萄牙 2026 14 薪實領、11% 社保與 OE 2026 IRS 稅額",
+  "desktopReasonZh": "桌面瀏覽器核對 2026 CIRS 官方稅率級距、試算明細與 A4 列印存檔",
+  "juryNote": "Pending R1 audit (v003 calculator-kit v1.2 upgrade)"
+}

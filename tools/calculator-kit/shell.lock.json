@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "pt-irs-netto",
+  "defaultLang": "pt",
+  "accent": "#15803d",
+  "accentSoft": "#f0fdf4",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "368f855bd71c654c06abfb8e9320493740ebf003b4d2487740a31d8d15b225c1",
+    "site.js": "fc255187456968b1095e91f555a2a2f0b5b10219a6051b005a81b47294a9ddd7",
+    "download.js": "01e9b8246f794dfcfbafa6bc3f827505ad5b5d3c2e8109a1a075595aa8dccdef",
+    "style.css": "6dc47ba2900f919a922f54e076063c4ced81728705e352092bdb1be36ae33448"
+  }
+}

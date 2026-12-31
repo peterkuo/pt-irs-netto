@@ -1,0 +1,285 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": null,
+    "grouped": [
+      "2,000.00",
+      null
+    ],
+    "min": "100",
+    "max": "50000000",
+    "extra": [
+      [
+        "920",
+        92000
+      ],
+      [
+        "920.00",
+        92000
+      ],
+      [
+        "2000.00",
+        200000
+      ],
+      [
+        "3500.50",
+        350050
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "2000.123",
+        null
+      ]
+    ],
+    "basis": "PT-IRS-NETTO-GROSS: Strict positive EUR monthly salary parser (1.00..500000.00, 2 decimal places / cents, ungrouped, unsigned)"
+  },
+  "fields": {
+    "grossMonthlyField": {
+      "field": "grossMonthlyEur",
+      "outputId": "employeeSsMonthlyEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "1000.00",
+        11000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0.00",
+          null
+        ],
+        [
+          "-50.00",
+          null
+        ],
+        [
+          "500000.01",
+          null
+        ],
+        [
+          "1,000.00",
+          null
+        ],
+        [
+          "1000.123",
+          null
+        ]
+      ],
+      "basis": "Monthly gross salary in EUR (1.00..500000.00, ungrouped, <=2dp)"
+    },
+    "mealDailyField": {
+      "field": "mealDailyEur",
+      "outputId": "annualMealTotalEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "10.46",
+        253132
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-0.01",
+          null
+        ],
+        [
+          "100.01",
+          null
+        ],
+        [
+          "10.465",
+          null
+        ]
+      ],
+      "basis": "Daily meal allowance in EUR (0.00..100.00, ungrouped, <=2dp)"
+    },
+    "payScheduleField": {
+      "field": "paySchedule",
+      "outputId": "subsidyNetEachEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "duodecimos100",
+        0
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "12x",
+          null
+        ],
+        [
+          "weekly",
+          null
+        ]
+      ],
+      "basis": "Payout schedule enum (14x, duodecimos50, duodecimos100)"
+    },
+    "mealTypeField": {
+      "field": "mealType",
+      "outputId": "annualMealExemptEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "cash",
+        148830
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "voucher",
+          null
+        ],
+        [
+          "crypto",
+          null
+        ]
+      ],
+      "basis": "Meal allowance type enum (card, cash, none)"
+    },
+    "maritalStatusField": {
+      "field": "maritalStatus",
+      "outputId": "topMarginalRateBps",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "married1",
+        1570
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "married2",
+          null
+        ],
+        [
+          "divorced",
+          null
+        ]
+      ],
+      "basis": "Marital filing status enum (single, married1)"
+    },
+    "dependentsField": {
+      "field": "dependents",
+      "outputId": "annualIrsEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "2",
+        298865
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "11",
+          null
+        ],
+        [
+          "1.5",
+          null
+        ]
+      ],
+      "basis": "Dependents integer (0..10)"
+    }
+  },
+  "boundaries": {
+    "smn2026MinExistCliff": {
+      "field": "grossMonthlyEur",
+      "outputId": "annualIrsEur",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "919.00",
+        0
+      ],
+      "at": [
+        "920.00",
+        0
+      ],
+      "after": [
+        "921.00",
+        1400
+      ],
+      "basis": "OE 2026 Mínimo de Existência at SMN €920.00/mo (14x = €12,880.00): €0 IRS at/below €920, €14.00 IRS at €921"
+    },
+    "deducaoEspecificaCrossover": {
+      "field": "grossMonthlyEur",
+      "outputId": "deducaoEspecificaEur",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "2978.00",
+        458709
+      ],
+      "at": [
+        "2979.00",
+        458766
+      ],
+      "after": [
+        "2980.00",
+        458920
+      ],
+      "basis": "CIRS Art. 25.º 2026 Dedução Específica floor €4,587.09 (8.54 x IAS €537.13) vs 11% SS crossover at €2,978.63/mo"
+    },
+    "mealCardExemptLimit2026": {
+      "field": "mealDailyEur",
+      "outputId": "annualMealTaxableEur",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "10.45",
+        0
+      ],
+      "at": [
+        "10.46",
+        0
+      ],
+      "after": [
+        "10.47",
+        242
+      ],
+      "basis": "Portaria n.º 51-B/2026/1 meal card exempt cap €10.46/day (€6.15 x 1.70)"
+    },
+    "solidarity80kCliff": {
+      "field": "grossMonthlyEur",
+      "outputId": "solidaritySurchargeEur",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "6420.00",
+        0
+      ],
+      "at": [
+        "6421.00",
+        14
+      ],
+      "after": [
+        "6500.00",
+        2475
+      ],
+      "basis": "CIRS Art. 68.º-A Solidarity Surcharge 2.5% starts above €80,000 rendimento coletável"
+    }
+  }
+}

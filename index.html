@@ -1,22 +1,26 @@
 <!doctype html>
-<html lang="en" data-region="PT">
+<html lang="pt" data-region="PT">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="Portugal 14-month salary net pay & 2025–2026 IRS Jovem calculator: 11% Segurança Social, progressive CIRS brackets, meal allowance (€6 cash / €10.20 card), and Duodécimos. 100% local & offline.">
+  <meta name="theme-color" content="#15803d">
+  <meta name="description" content="Simulador offline de salário líquido 14 meses e IRS 2026 (Portugal Continental): escalões CIRS Art. 68.º OE 2026 (12,5%–48%), 11% Segurança Social, SMN 920 €, IAS 537,13 € e subsídio de alimentação.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="PT 14-Month Net & IRS">
-  <meta property="og:description" content="Portugal 14-month salary net pay & 2025–2026 IRS Jovem calculator: 11% Segurança Social, progressive brackets, and tax-free meal card limits. 100% local & offline.">
-  <title>PT 14-Month Net & IRS</title>
+  <meta property="og:title" content="Salário Líquido 14 Meses &amp; IRS 2026 (PT)">
+  <meta property="og:description" content="Simulador offline de salário líquido 14 meses e IRS 2026 (OE 2026): escalões 12,5%–48%, 11% Segurança Social, Mínimo de Existência 12.880 € e subsídio de alimentação.">
+  <title>Salário Líquido 14 Meses &amp; IRS 2026 (PT)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -25,315 +29,203 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
-    <header class="app-header">
+  <a class="skip-link" href="#main" data-text="skipToMain">Ir para o simulador</a>
+  <main id="main">
+    <header class="topbar">
       <div class="brand">
-        <strong data-text="appTitle">PT 14-Month Net &amp; IRS</strong>
-        <span class="region-pill" dir="ltr">PT</span>
-        <small class="meta-ver" dir="ltr"><span id="version"></span> · Beta <span class="byline">by TaiOne</span></small>
+        <div class="title-row">
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M15.5 8.5a4.5 4.5 0 1 0 0 7M7 10.7h6M7 13.3h6" fill="none"></path>
+          </svg>
+          <strong data-text="appName">Salário Líquido &amp; IRS 2026 (PT)</strong>
+        </div>
+        <span class="sub" data-text="appSub">OE 2026 · CIRS 12,5%–48% · SS 11% · SMN 920 € · IAS 537,13 €</span>
       </div>
-      <button id="help" type="button" aria-label="Help &amp; Settings" aria-haspopup="dialog">?</button>
+      <div class="top-actions">
+        <label class="sr-only" for="langSelect" data-text="langLabel">Idioma</label>
+        <select id="langSelect" class="lang-select" aria-label="Idioma">
+          <option value="pt" selected>PT</option>
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="pt-irs-netto-offline.html" data-text="offlineSave" data-title="offlineTitle">Versão offline</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">Sobre</button>
+      </div>
     </header>
 
-    <div id="lawReviewBanner" class="law-banner" role="status" hidden>
-      <svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 9v4"></path>
-        <path d="M12 17h.01"></path>
-        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-      </svg>
-      <span data-text="lawReviewWarn"></span>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">Portugal Continental · OE 2026 (1 Jan – 31 Dez 2026) · SMN 920 € · IAS 537,13 € · SS 11%</span>
     </div>
 
-    <nav class="tabs" role="tablist" aria-label="Views">
-      <button id="tabCalc" type="button" role="tab" aria-selected="true" aria-controls="panelInputs" data-text="tabCalc">Salary &amp; Rules</button>
-      <button id="tabResult" type="button" role="tab" aria-selected="false" aria-controls="panelResults" data-text="tabResult">14-Month Breakdown</button>
-    </nav>
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
 
-    <div class="workspace">
-      <section id="panelInputs" class="panel is-active" aria-labelledby="tabCalc">
-        <div class="mobile-summary-strip" aria-live="polite">
-          <div class="strip-cell">
-            <span class="strip-label" data-text="quickBarMonth">Regular mo. net</span>
-            <strong id="stripMonthNet" class="tabular" dir="ltr">€0.00</strong>
+    <section class="mobile-summary-strip" aria-label="Resumo Líquido PT 2026">
+      <div class="ms-item"><span data-text="msAnnualNet">Líquido Anual</span><strong id="msAnnualNetVal">€23,262.67</strong></div>
+      <div class="ms-item"><span data-text="msMonthNet">Mês Trabalho</span><strong id="msMonthNetVal">€1,710.93</strong></div>
+      <div class="ms-item"><span data-text="msIrs">IRS Anual</span><strong id="msIrsVal">€4,188.65</strong></div>
+    </section>
+
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Salário Bruto e Regras (2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Repor</button>
+        </div>
+
+        <div class="preset-row" role="group" aria-label="Cenários rápidos">
+          <button type="button" class="chip" data-preset="smn2026" data-text="presetSmn">920 € SMN</button>
+          <button type="button" class="chip" data-preset="mid2000" data-text="presetMid">2.000 €</button>
+          <button type="button" class="chip" data-preset="senior3500" data-text="presetSenior">3.500 € Duod.</button>
+          <button type="button" class="chip" data-preset="high8000" data-text="presetHigh">8.000 € Solid.</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field">
+            <label for="grossMonthlyEur" data-text="lblGross">Salário Base Mensal (14×, €)</label>
+            <input id="grossMonthlyEur" name="grossMonthlyEur" type="text" inputmode="decimal" autocomplete="off" value="2000.00">
+            <small class="hint" data-text="hintGross">Salário base mensal bruto em EUR (1–500000, sem separadores). Pago 14×/ano.</small>
           </div>
-          <div class="strip-cell">
-            <span class="strip-label" data-text="quickBarAnnual">Annual net</span>
-            <strong id="stripAnnualNet" class="tabular" dir="ltr">€0.00</strong>
+          <div class="field">
+            <label for="mealDailyEur" data-text="lblMealDaily">Subsídio Alimentação / Dia (€)</label>
+            <input id="mealDailyEur" name="mealDailyEur" type="text" inputmode="decimal" autocomplete="off" value="10.46">
+            <small class="hint" data-text="hintMealDaily">Isento 2026: 10,46 € (cartão) ou 6,15 € (dinheiro), 22 dias × 11 meses.</small>
           </div>
-          <div class="strip-cell strip-accent" id="stripSavedWrap" hidden>
-            <span class="strip-label" data-text="quickBarSaved">IRS Jovem saved</span>
-            <strong id="stripSaved" class="tabular" dir="ltr">+€0.00</strong>
+          <div class="field field-wide">
+            <label for="paySchedule" data-text="lblSchedule">Modalidade de Subsídios</label>
+            <select id="paySchedule" name="paySchedule">
+              <option value="14x" data-text="sched14" selected>14× Normal (Férias/Natal)</option>
+              <option value="duodecimos50" data-text="sched50">50% Duodécimos</option>
+              <option value="duodecimos100" data-text="sched100">100% Duodécimos (12×)</option>
+            </select>
+          </div>
+          <div class="field field-wide">
+            <label for="mealType" data-text="lblMealType">Tipo de Subsídio Alimentação</label>
+            <select id="mealType" name="mealType">
+              <option value="card" data-text="mealCard" selected>Cartão (10,46 € isento)</option>
+              <option value="cash" data-text="mealCash">Dinheiro (6,15 € isento)</option>
+              <option value="none" data-text="mealNone">Sem subsídio</option>
+            </select>
+          </div>
+          <div class="field field-wide">
+            <label for="maritalStatus" data-text="lblMarital">Situação Fiscal (Art. 69.º)</label>
+            <select id="maritalStatus" name="maritalStatus">
+              <option value="single" data-text="maritalSingle" selected>Não casado / 2 titulares</option>
+              <option value="married1" data-text="maritalMarried1">Casado 1 titular (2×)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dependents" data-text="lblDeps">Dependentes (600 € cada)</label>
+            <input id="dependents" name="dependents" type="number" min="0" max="10" step="1" autocomplete="off" value="0">
+            <small class="hint" data-text="hintDeps">Dedução fixa Art. 78.º-A CIRS: 600 €/ano por dependente (0–10).</small>
           </div>
         </div>
 
-        <div class="card input-card">
-          <div class="card-head">
-            <div>
-              <h1 class="card-title" data-text="inputsTitle">Gross Salary &amp; Allowances</h1>
-              <p class="region-note" data-text="regionNote">Mainland Portugal (Continente) · 2025–2026 CIRS</p>
-            </div>
-            <div class="head-actions">
-              <button id="loadSampleBtn" type="button" class="btn-ghost-sm" data-text="loadSampleBtn">Load sample</button>
-              <button id="resetBtn" type="button" class="btn-ghost-sm" data-text="resetBtn">Reset</button>
-            </div>
-          </div>
-
-          <div class="presets-row" role="group" aria-label="Quick presets">
-            <button id="presetSmn" type="button" class="preset-pill" data-text="presetSmn">€870 SMN</button>
-            <button id="presetMid" type="button" class="preset-pill" data-text="presetMid">€1,500</button>
-            <button id="presetDev" type="button" class="preset-pill" data-text="presetDev">€2,000 + Jovem</button>
-            <button id="presetSenior" type="button" class="preset-pill" data-text="presetSenior">€3,500</button>
-          </div>
-
-          <div class="field-group">
-            <div class="field">
-              <div class="field-label-row">
-                <label for="monthlyGross" data-text="grossLabel">Monthly Base Gross (14×/yr, EUR)</label>
-                <span id="annualBasePreview" class="field-meta tabular" dir="ltr">€28,000 / yr</span>
-              </div>
-              <div class="input-box">
-                <span class="prefix" aria-hidden="true">€</span>
-                <input id="monthlyGross" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="2000">
-              </div>
-              <small class="hint-line" data-text="grossHint">Annual base = 14 × monthly gross</small>
-            </div>
-
-            <div class="field">
-              <span class="field-label" data-text="scheduleLabel">Subsidy Payout Schedule</span>
-              <div class="seg-group" role="group" aria-labelledby="scheduleLabelText">
-                <span id="scheduleLabelText" class="sr-only" data-text="scheduleLabel">Subsidy Payout Schedule</span>
-                <button id="sched14" type="button" class="seg-btn is-selected" data-sched="14x" data-text="sched14">14× Standard</button>
-                <button id="sched50" type="button" class="seg-btn" data-sched="duodecimos50" data-text="sched50">50% Duodécimos</button>
-                <button id="sched100" type="button" class="seg-btn" data-sched="duodecimos100" data-text="sched100">100% Duodécimos</button>
-              </div>
-            </div>
-
-            <div class="field">
-              <span class="field-label" data-text="mealLabel">Subsídio de Alimentação (11 mo./yr)</span>
-              <div class="seg-group" role="group" aria-label="Meal allowance method">
-                <button id="mealCard" type="button" class="seg-btn is-selected" data-meal="card" data-text="mealCard">Meal Card (€10.20 free)</button>
-                <button id="mealCash" type="button" class="seg-btn" data-meal="cash" data-text="mealCash">Cash (€6.00 free)</button>
-                <button id="mealNone" type="button" class="seg-btn" data-meal="none" data-text="mealNone">None</button>
-              </div>
-              <div id="mealNumericRow" class="two-col-row">
-                <div class="field-mini">
-                  <label for="mealDaily" data-text="mealDailyLabel">Daily Meal Allowance (€)</label>
-                  <div class="input-box">
-                    <span class="prefix" aria-hidden="true">€</span>
-                    <input id="mealDaily" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="10.20">
-                  </div>
-                </div>
-                <div class="field-mini">
-                  <label for="mealDays" data-text="mealDaysLabel">Days / mo.</label>
-                  <div class="input-box">
-                    <input id="mealDays" type="number" min="0" max="26" step="1" size="1" dir="ltr" value="22">
-                  </div>
-                </div>
-              </div>
-              <small class="hint-line" data-text="mealExemptNote">Tax-free limit: €10.20/day (card) · €6.00/day (cash). Excess pays 11% SS + IRS.</small>
-            </div>
-
-            <div class="jovem-box">
-              <div class="toggle-row">
-                <div class="toggle-copy">
-                  <label for="irsJovemToggle" class="toggle-title" data-text="irsJovemTitle">IRS Jovem (≤ 35 yrs, OE 2025)</label>
-                  <small class="hint-line" data-text="irsJovemSub">Art. 12.º-B CIRS · Cap 55× IAS (€28,737.50) · SS 11% still applies</small>
-                </div>
-                <input id="irsJovemToggle" type="checkbox" class="switch-input">
-              </div>
-              <div id="irsJovemYearRow" class="jovem-year-row" hidden>
-                <label for="irsJovemYear" data-text="irsJovemYearLabel">Benefit Year (1–10)</label>
-                <select id="irsJovemYear">
-                  <option value="1">1 (100%)</option>
-                  <option value="2">2 (75%)</option>
-                  <option value="3">3 (75%)</option>
-                  <option value="4">4 (75%)</option>
-                  <option value="5">5 (50%)</option>
-                  <option value="6">6 (50%)</option>
-                  <option value="7">7 (50%)</option>
-                  <option value="8">8 (25%)</option>
-                  <option value="9">9 (25%)</option>
-                  <option value="10">10 (25%)</option>
-                </select>
-              </div>
-            </div>
-
-            <details class="extra-details" id="householdDetails">
-              <summary data-text="householdSummary">Household &amp; Deductions (Art. 68.º / 78.º-A)</summary>
-              <div class="two-col-row">
-                <div class="field-mini">
-                  <label for="maritalStatus" data-text="maritalLabel">Tax Filing Status</label>
-                  <select id="maritalStatus">
-                    <option value="single" data-text="maritalSingle">Single / Married 2 earners</option>
-                    <option value="married1" data-text="maritalMarried1">Married 1 earner (2× split)</option>
-                  </select>
-                </div>
-                <div class="field-mini">
-                  <label for="dependents" data-text="dependentsLabel">Dependents (€600 credit each)</label>
-                  <div class="input-box">
-                    <input id="dependents" type="number" min="0" max="10" step="1" size="1" dir="ltr" value="0">
-                  </div>
-                </div>
-              </div>
-            </details>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Guardar neste navegador</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Limpar dados</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confirmar?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancelar</button>
           </div>
         </div>
       </section>
 
-      <section id="panelResults" class="panel" aria-labelledby="tabResult">
-        <div class="card hero-card">
-          <div class="hero-top">
-            <span class="hero-tag" data-text="resHeroTag">Estimated Net Take-Home</span>
-            <span id="effRatePill" class="rate-pill tabular" dir="ltr">IRS 0.0% · SS 11.0%</span>
-          </div>
-
-          <div class="kpi-grid">
-            <div class="kpi-box kpi-primary">
-              <span class="kpi-label" data-text="resMonthLabel">Working Month Net</span>
-              <strong id="resMonthNet" class="kpi-value tabular" dir="ltr">€0.00</strong>
-              <small id="resMonthSub" class="kpi-sub"></small>
-            </div>
-            <div class="kpi-box">
-              <span class="kpi-label" data-text="resSubsidyLabel">Férias / Natal Net (each)</span>
-              <strong id="resSubsidyNet" class="kpi-value tabular" dir="ltr">€0.00</strong>
-              <small id="resSubsidySub" class="kpi-sub"></small>
-            </div>
-            <div class="kpi-box">
-              <span class="kpi-label" data-text="resAnnualLabel">Annual Total Net</span>
-              <strong id="resAnnualNet" class="kpi-value tabular" dir="ltr">€0.00</strong>
-              <small id="resAvgSub" class="kpi-sub tabular" dir="ltr"></small>
-            </div>
-          </div>
-
-          <div id="jovemBanner" class="jovem-callout" aria-live="polite"></div>
-
-          <div class="action-bar">
-            <button id="share" type="button" class="btn-primary" data-role="share">
-              <svg class="ico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="18" cy="5" r="3"></circle>
-                <circle cx="6" cy="12" r="3"></circle>
-                <circle cx="18" cy="19" r="3"></circle>
-                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-              </svg>
-              <span data-text="share">Share summary</span>
-            </button>
-            <button id="printBtn" type="button" class="btn-secondary">
-              <svg class="ico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="6 9 6 2 18 2 18 9"></polyline>
-                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-                <rect x="6" y="14" width="12" height="8"></rect>
-              </svg>
-              <span data-text="printBtn">Print / A4 PDF</span>
-            </button>
-            <button id="exportCsvBtn" type="button" class="btn-secondary">
-              <svg class="ico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-              <span data-text="exportCsvBtn">Export CSV</span>
-            </button>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">Estimativa Líquida 2026 (14 Meses)</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copiar</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Exportar CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Partilhar</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Imprimir A4</button>
           </div>
         </div>
 
-        <div class="card split-card">
-          <div class="split-head">
-            <h2 class="card-subtitle" data-text="splitTitle">Annual Compensation Split</h2>
-            <span id="splitTotalGross" class="tabular muted-num" dir="ltr">€0.00</span>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiAnnualNet">Líquido Total Anual</span>
+            <strong id="kpiAnnualNetVal" class="kpi-value">€23,262.67</strong>
           </div>
-          <div class="stacked-bar" aria-hidden="true">
-            <div id="segNetCash" class="seg seg-net"></div>
-            <div id="segMealFree" class="seg seg-meal"></div>
-            <div id="segSS" class="seg seg-ss"></div>
-            <div id="segIRS" class="seg seg-irs"></div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiMonthNet">Mês de Trabalho Líquido</span>
+            <strong id="kpiMonthNetVal" class="kpi-value">€1,710.93</strong>
           </div>
-          <div class="legend-grid tabular">
-            <span class="leg-item"><i class="dot dot-net"></i><span data-text="legendNetCash">Net Cash</span> <strong id="legNetCashVal" dir="ltr"></strong></span>
-            <span class="leg-item"><i class="dot dot-meal"></i><span data-text="legendMealFree">Tax-free Meal</span> <strong id="legMealVal" dir="ltr"></strong></span>
-            <span class="leg-item"><i class="dot dot-ss"></i><span data-text="legendSS">Segurança Social (11%)</span> <strong id="legSsVal" dir="ltr"></strong></span>
-            <span class="leg-item"><i class="dot dot-irs"></i><span data-text="legendIRS">IRS Tax</span> <strong id="legIrsVal" dir="ltr"></strong></span>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiIrs">IRS Anual Estimado</span>
+            <strong id="kpiIrsVal" class="kpi-value">€4,188.65</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiSs">Segurança Social (11%)</span>
+            <strong id="kpiSsVal" class="kpi-value">€3,080.00</strong>
           </div>
         </div>
 
-        <div class="card ledger-card">
-          <h2 class="card-subtitle" data-text="breakdownTitle">Annual &amp; Monthly Ledger</h2>
-          <dl class="ledger-dl tabular">
-            <div><dt data-text="rowBaseGross">Annual Base Gross (14 × monthly)</dt><dd id="valBaseGross" dir="ltr"></dd></div>
-            <div><dt data-text="rowMealTotal">Meal Allowance (11 working months)</dt><dd id="valMealTotal" dir="ltr"></dd></div>
-            <div id="rowMealTaxWrap" hidden><dt data-text="rowMealTaxable">Meal Excess Taxable (&gt; limit)</dt><dd id="valMealTaxable" dir="ltr"></dd></div>
-            <div><dt data-text="rowSS">Segurança Social (11% employee)</dt><dd id="valSS" dir="ltr"></dd></div>
-            <div><dt data-text="rowDeducao">Dedução Específica (Art. 25.º)</dt><dd id="valDeducao" dir="ltr"></dd></div>
-            <div id="rowJovemWrap" hidden><dt data-text="rowJovemExempt">IRS Jovem Exempt Income</dt><dd id="valJovemExempt" dir="ltr"></dd></div>
-            <div><dt data-text="rowIRS">Estimated Annual IRS</dt><dd id="valIRS" dir="ltr"></dd></div>
-            <div class="ledger-total"><dt data-text="rowNetTotal">Total Annual Net Take-Home</dt><dd id="valNetTotal" dir="ltr"></dd></div>
-            <div class="ledger-sub"><dt data-text="rowEmployerCost">Employer Total Cost (+23.75% SS)</dt><dd id="valEmployerCost" dir="ltr"></dd></div>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Detalhe Anual e Mensal (OE 2026)</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowBaseGross">Bruto Anual Base (14×)</dt><dd id="rowBaseGrossVal">—</dd></div>
+            <div><dt data-text="rowMealExempt">Subsídio Alimentação Isento</dt><dd id="rowMealExemptVal">—</dd></div>
+            <div><dt data-text="rowMealTaxable">Excesso Alimentação Tributável</dt><dd id="rowMealTaxableVal">—</dd></div>
+            <div><dt data-text="rowSsMonthly">SS Trabalhador / Empregador (mês)</dt><dd id="rowSsMonthlyVal">—</dd></div>
+            <div><dt data-text="rowDeducao">Dedução Específica (Art. 25.º)</dt><dd id="rowDeducaoVal">—</dd></div>
+            <div><dt data-text="rowTaxableInc">Rendimento Coletável IRS</dt><dd id="rowTaxableIncVal">—</dd></div>
+            <div><dt data-text="rowBracketTax">IRS Escalões OE 2026 (Art. 68.º)</dt><dd id="rowBracketTaxVal">—</dd></div>
+            <div><dt data-text="rowSolidarity">Taxa Solidariedade (Art. 68.º-A)</dt><dd id="rowSolidarityVal">—</dd></div>
+            <div><dt data-text="rowAnnualIrs">IRS Anual Líquido</dt><dd id="rowAnnualIrsVal">—</dd></div>
+            <div><dt data-text="rowSubsidyNet">Subsídio Férias / Natal (cada)</dt><dd id="rowSubsidyNetVal">—</dd></div>
+            <div><dt data-text="rowAvg12">Média Mensal Líquida (÷ 12)</dt><dd id="rowAvg12Val">—</dd></div>
+            <div><dt data-text="rowEmployerCost">Custo Total Empregador (+23,75%)</dt><dd id="rowEmployerCostVal">—</dd></div>
+            <div><dt data-text="rowMarginal">Escalão Marginal / Taxa Efetiva</dt><dd id="rowMarginalVal">—</dd></div>
           </dl>
         </div>
 
-        <div class="card brackets-card">
-          <details id="bracketsDetails" class="brackets-details">
-            <summary class="card-subtitle" data-text="bracketsTitle">2025 IRS Progressive Brackets (Art. 68.º)</summary>
-            <p id="bracketsEmpty" class="muted-note" data-text="bracketsEmpty" hidden></p>
-            <ul id="bracketsList" class="brackets-list tabular"></ul>
-          </details>
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Área de transferência bloqueada — copie o texto abaixo:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Fechar</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
         </div>
-
-        <p class="disclaimer" data-text="disclaimer"></p>
       </section>
     </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Base Legal (OE 2026) e Limites</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/codigo-do-irs-indice.aspx" target="_blank" rel="noopener noreferrer">Portal das Finanças (AT) — Código do IRS (Art. 68.º Escalões OE 2026, Art. 68.º-A Solidariedade, Art. 25.º, 69.º, 70.º, 78.º-A)</a></li>
+        <li><a href="https://www.seg-social.pt/trabalhadores-por-conta-de-outrem" target="_blank" rel="noopener noreferrer">Segurança Social — Taxas Contributivas TCO (11,00% Trabalhador / 23,75% Empregador)</a></li>
+        <li><a href="https://www.portugal.gov.pt/pt/gc24" target="_blank" rel="noopener noreferrer">Governo de Portugal — OE 2026: SMN 920 €, IAS 537,13 €, Subsídio de Alimentação (6,15 € / 10,46 €)</a></li>
+      </ul>
+    </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Settings</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-    <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">Sobre</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Fechar</button>
     </div>
-    <div class="guide-body">
-      <h3 data-text="guideTitle">Portuguese 14-Month &amp; IRS Rules (2025–2026)</h3>
-      <p data-text-html="guideSec1"></p>
-      <p data-text-html="guideSec2"></p>
-      <p data-text-html="guideSec3"></p>
-      <p class="guide-disclaimer" data-text="guideDisclaimer"></p>
-    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>pt-irs-netto-2026</code> · <span id="activeVersion">v002</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="pt-irs-netto.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Atualizações automáticas online</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Verificar atualizações</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=pt-irs-netto&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastMsg"></span>
-    <button id="toastUndo" type="button" class="toast-undo" data-text="undo" hidden>Undo</button>
-  </div>
 </body>
 </html>

@@ -1,0 +1,79 @@
+{
+  "version": "1.2.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "PT-IRS-NETTO-GROSS: Strict positive EUR monthly salary parser (1.00..500000.00, 2 decimal places / cents, ungrouped, unsigned)",
+      "regional": true
+    },
+    "grossMonthlyField": {
+      "kind": "field",
+      "basis": "Monthly gross salary in EUR (1.00..500000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "mealDailyField": {
+      "kind": "field",
+      "basis": "Daily meal allowance in EUR (0.00..100.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "payScheduleField": {
+      "kind": "field",
+      "basis": "Payout schedule enum (14x, duodecimos50, duodecimos100)",
+      "regional": true
+    },
+    "mealTypeField": {
+      "kind": "field",
+      "basis": "Meal allowance type enum (card, cash, none)",
+      "regional": true
+    },
+    "maritalStatusField": {
+      "kind": "field",
+      "basis": "Marital filing status enum (single, married1)",
+      "regional": true
+    },
+    "dependentsField": {
+      "kind": "field",
+      "basis": "Dependents integer (0..10)",
+      "regional": true
+    },
+    "smn2026MinExistCliff": {
+      "kind": "boundary",
+      "basis": "OE 2026 Mínimo de Existência at SMN €920.00/mo (14x = €12,880.00): €0 IRS at/below €920, €14.00 IRS at €921",
+      "regional": true
+    },
+    "deducaoEspecificaCrossover": {
+      "kind": "boundary",
+      "basis": "CIRS Art. 25.º 2026 Dedução Específica floor €4,587.09 (8.54 x IAS €537.13) vs 11% SS crossover at €2,978.63/mo",
+      "regional": true
+    },
+    "mealCardExemptLimit2026": {
+      "kind": "boundary",
+      "basis": "Portaria n.º 51-B/2026/1 meal card exempt cap €10.46/day (€6.15 x 1.70)",
+      "regional": true
+    },
+    "solidarity80kCliff": {
+      "kind": "boundary",
+      "basis": "CIRS Art. 68.º-A Solidarity Surcharge 2.5% starts above €80,000 rendimento coletável",
+      "regional": true
+    }
+  }
+}
