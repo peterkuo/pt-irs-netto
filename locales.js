@@ -94,7 +94,8 @@ const messages = {
     clearCorruptOnly: 'Limpar apenas corrompidos',
     resetInputsToo: 'Limpar e repor valores',
     clearFailedNotice: 'Não foi possível limpar o armazenamento — tente novamente.',
-    retryClear: 'Tentar novamente'
+    retryClear: 'Tentar novamente',
+    shareApp: "Compartilhar este app"
   },
   en: {
     title: 'PT 14-Month Net Salary & IRS 2026',
@@ -189,7 +190,8 @@ const messages = {
     clearCorruptOnly: 'Clear corrupt data only',
     resetInputsToo: 'Clear data & reset inputs',
     clearFailedNotice: 'Could not clear browser storage — retry below.',
-    retryClear: 'Retry clear'
+    retryClear: 'Retry clear',
+    shareApp: "Share this app"
   },
   'zh-TW': {
     title: '葡萄牙 14 薪與 IRS 實領計算機 (2026)',
@@ -284,7 +286,8 @@ const messages = {
     clearCorruptOnly: '僅清除損毀資料',
     resetInputsToo: '清除資料並重設輸入',
     clearFailedNotice: '無法清除瀏覽器儲存空間 — 請重試。',
-    retryClear: '重試清除'
+    retryClear: '重試清除',
+    shareApp: "分享這個 App"
   }
 };
 

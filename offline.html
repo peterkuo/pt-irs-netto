@@ -10,7 +10,7 @@
   <meta property="og:title" content="Salário Líquido 14 Meses &amp; IRS 2026 (PT)">
   <meta property="og:description" content="Simulador offline de salário líquido 14 meses e IRS 2026 (OE 2026): escalões 12,5%–48%, 11% Segurança Social, Mínimo de Existência 12.880 € e subsídio de alimentação.">
   <title>Salário Líquido 14 Meses &amp; IRS 2026 (PT)</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VO2MZM55yTqYH2Tlr+QYtSkuEhAGN0QuYmzbV5qGERU=' 'sha256-A5gQ04UNzJvefWBbNsBQekB2hvtRhZCh+w6jxGIupQU=' 'sha256-U7ua/l4b+vHYZNe3eYLVJKaG3QQRcmJ9ae159QWpm/A=' 'sha256-kbJT3jS6JZfoYqIceQNxvaJZbDXIPieonQOqI9PDEHU=' 'sha256-A8O0cUGfcjJECCevczfzKHFOJrk8ryoFD/ucNlLCYOY=' 'sha256-0foUldscZPKyp2I2UqBIL0KzCOkpVXZeGgMl+Uenld0=' 'sha256-GCl0rnUh6AKLKPpWz+dJFM0xsiGZq9w83kEdrYyJM/0='; style-src 'sha256-gCnATqvm3CpBegU66B3JBERy8YM8UiOJ0NGTsKwQbKY='; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ygKk0kfOO4kMb8Lrw1f1tyJwpFjssZFhUEyEz9ff7rY=' 'sha256-XIh+bPJ5bIZZaoNhUQZmEZ6mx9dfCK3HNV8IVf8J5P4=' 'sha256-U7ua/l4b+vHYZNe3eYLVJKaG3QQRcmJ9ae159QWpm/A=' 'sha256-kbJT3jS6JZfoYqIceQNxvaJZbDXIPieonQOqI9PDEHU=' 'sha256-A8O0cUGfcjJECCevczfzKHFOJrk8ryoFD/ucNlLCYOY=' 'sha256-0foUldscZPKyp2I2UqBIL0KzCOkpVXZeGgMl+Uenld0=' 'sha256-VGELOTdP8aSUTxFlRjjffgmQ7QfbWh3C5lc8dVs3Hfc='; style-src 'sha256-gCnATqvm3CpBegU66B3JBERy8YM8UiOJ0NGTsKwQbKY='; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex">
   <style>
 :root {
@@ -638,9 +638,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <p data-text="fixedVersion"></p>
-  </dialog>
+    <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
+</dialog>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -739,7 +740,8 @@ const messages = {
     clearCorruptOnly: 'Limpar apenas corrompidos',
     resetInputsToo: 'Limpar e repor valores',
     clearFailedNotice: 'Não foi possível limpar o armazenamento — tente novamente.',
-    retryClear: 'Tentar novamente'
+    retryClear: 'Tentar novamente',
+    shareApp: "Compartilhar este app"
   },
   en: {
     title: 'PT 14-Month Net Salary & IRS 2026',
@@ -834,7 +836,8 @@ const messages = {
     clearCorruptOnly: 'Clear corrupt data only',
     resetInputsToo: 'Clear data & reset inputs',
     clearFailedNotice: 'Could not clear browser storage — retry below.',
-    retryClear: 'Retry clear'
+    retryClear: 'Retry clear',
+    shareApp: "Share this app"
   },
   'zh-TW': {
     title: '葡萄牙 14 薪與 IRS 實領計算機 (2026)',
@@ -929,7 +932,8 @@ const messages = {
     clearCorruptOnly: '僅清除損毀資料',
     resetInputsToo: '清除資料並重設輸入',
     clearFailedNotice: '無法清除瀏覽器儲存空間 — 請重試。',
-    retryClear: '重試清除'
+    retryClear: '重試清除',
+    shareApp: "分享這個 App"
   }
 };
 
@@ -9318,6 +9322,20 @@ function mountCalculatorWorkbench(config) {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+
+;(() => {
+  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
+  if (!b || b.dataset.boundShareApp) return;
+  b.dataset.boundShareApp = '1';
+  b.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+    const title = document.title || '';
+    try {
+      if (navigator.share) { await navigator.share({ title, url: u }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+  });
 })();
 </script>
 </body>
